@@ -24,7 +24,14 @@
   <section class="card" id="math"></section>
   <section class="card" id="earth"></section>
 </main>
-<footer>Mon–Fri: Regents-style prep (Algebra I &amp; Earth Science — keep your ESRT handy). Sat–Sun: competition-level challenge. Problems repeat every few weeks — try to solve them faster each time. Progress is saved in this browser.</footer>
+<footer>
+  <details id="sync"><summary>💾 Save / Move progress between devices</summary>
+    <p>On the old device press <b>Export</b> and copy the code. On the new device paste it and press <b>Import</b>. Progress is merged, nothing is lost.</p>
+    <textarea id="code" placeholder="Progress code appears here / paste a code here"></textarea><br>
+    <button id="exp">Export</button> <button id="cpy">Copy</button> <button id="imp" class="primary">Import</button>
+    <div id="syncmsg"></div>
+  </details>
+  <p>Mon–Fri: Regents-style prep (Algebra I &amp; Earth Science — keep your ESRT handy). Sat–Sun: competition-level challenge. Problems repeat every few weeks — try to solve them faster each time. Progress is saved in this browser.</p></footer>
 <script src="data.js"></script>
 <script src="bank/algebra1.js"></script>
 <script src="bank/algebra2.js"></script>

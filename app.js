@@ -85,4 +85,25 @@ function render() {
 document.getElementById("prev").onclick = () => { cur.setDate(cur.getDate() - 1); render(); };
 document.getElementById("next").onclick = () => { cur.setDate(cur.getDate() + 1); render(); };
 document.getElementById("today").onclick = () => { cur = real(); render(); };
+
+// ---- export / import progress (merge) ----
+const msg = t => document.getElementById("syncmsg").textContent = t;
+document.getElementById("exp").onclick = () => {
+  document.getElementById("code").value = "KDC1:" + btoa(JSON.stringify(store));
+  msg("Code created. Press Copy, then paste it on the other device.");
+};
+document.getElementById("cpy").onclick = async () => {
+  const c = document.getElementById("code"); c.select();
+  try { await navigator.clipboard.writeText(c.value); msg("Copied!"); } catch (e) { document.execCommand("copy"); msg("Copied (or press Ctrl/Cmd+C)."); }
+};
+document.getElementById("imp").onclick = () => {
+  try {
+    const t = document.getElementById("code").value.trim();
+    if (!t.startsWith("KDC1:")) throw new Error("bad");
+    const o = JSON.parse(atob(t.slice(5)));
+    let n = 0;
+    for (const d of Object.keys(o)) for (const k of ["math", "earth"]) if (o[d] && o[d][k] && !(store[d] && store[d][k])) { (store[d] = store[d] || {})[k] = true; n++; }
+    save(); render(); msg("Imported. " + n + " new completed problem(s) added.");
+  } catch (e) { msg("That code is not valid. Please copy the whole code again."); }
+};
 render();
