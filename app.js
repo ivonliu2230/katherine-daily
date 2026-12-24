@@ -30,7 +30,7 @@ function card(el, kind, label, fullBank, cls) {
     <span class="tag">${weekend ? "🏆 Weekend challenge" : "📝 Regents prep"}</span><span class="tag">${esc(p.r || p.t)}</span><span class="tag">Difficulty ${"★".repeat(p.d)}${"☆".repeat(5 - p.d)}</span>
     <div class="q">${esc(p.q)}</div>
     ${p.ans !== undefined
-      ? `<input type="text" placeholder="Type your answer here" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done"> <button class="primary chk">Check</button>`
+      ? `<input type="text" placeholder="Type your answer here" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done"> <button class="primary chk">Check</button> <button class="bks" title="Delete last character">⌫</button> <button class="clr" title="Clear">Clear</button>`
       : `<textarea placeholder="Write your reasoning here first…"></textarea>`}
     <div><button class="hint">💡 Hint</button> <button class="sol">📖 Solution</button>
     ${p.ans === undefined ? '<button class="mark">I got it ✔</button>' : ""}</div>
@@ -49,6 +49,9 @@ function card(el, kind, label, fullBank, cls) {
       else show('<span class="bad">Not yet — try again, or open a hint.</span>');
     };
     chk.onclick = go;
+    const inp = el.querySelector("input");
+    el.querySelector(".bks").onclick = () => { inp.value = inp.value.slice(0, -1); inp.focus(); };
+    el.querySelector(".clr").onclick = () => { inp.value = ""; inp.focus(); };
     el.querySelector("input").onkeydown = e => e.key === "Enter" && go();
   }
   const mk = el.querySelector(".mark");
