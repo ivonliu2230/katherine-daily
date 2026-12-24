@@ -52,6 +52,16 @@ function card(el, kind, label, fullBank, cls) {
     const inp = el.querySelector("input");
     el.querySelector(".bks").onclick = () => { inp.value = inp.value.slice(0, -1); inp.focus(); };
     el.querySelector(".clr").onclick = () => { inp.value = ""; inp.focus(); };
+    // on-screen keypad: works even when the physical/virtual keyboard cannot type into the page
+    const pad = document.createElement("div");
+    pad.className = "pad";
+    ["7","8","9","4","5","6","1","2","3","-","0",".","/"].forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = c;
+      b.onclick = () => { inp.value += c; };
+      pad.appendChild(b);
+    });
+    el.querySelector(".clr").after(pad);
     el.querySelector("input").onkeydown = e => e.key === "Enter" && go();
   }
   const mk = el.querySelector(".mark");

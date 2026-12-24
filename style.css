@@ -21,4 +21,6 @@ textarea{width:100%;min-height:70px;background:#0f172a;color:#e2e8f0;border:1px 
 .box{margin-top:12px;padding:10px 12px;border-radius:8px;background:#0f172a}
 .ok{color:#4ade80}.bad{color:#f87171}
 .done{float:right;color:#4ade80;font-weight:bold}
+.pad{display:grid;grid-template-columns:repeat(5,52px);gap:4px;margin:8px 0}
+.pad button{margin:0;padding:12px 0;font-size:1.1rem}
 footer{text-align:center;color:#64748b;padding:20px;font-size:.85rem}
