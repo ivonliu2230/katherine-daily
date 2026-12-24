@@ -1,0 +1,75 @@
+const START = new Date(2026, 0, 1);
+const store = JSON.parse(localStorage.getItem("kdc") || "{}"); // {"YYYY-MM-DD":{math:true,earth:true}}
+const save = () => localStorage.setItem("kdc", JSON.stringify(store));
+const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const dayNum = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 864e5);
+const real = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+let cur = real();
+
+function parseNum(s) {
+  s = s.trim().replace(/[,\s]/g, "").replace("−", "-");
+  const m = s.match(/^(-?\d+\.?\d*)\/(\d+\.?\d*)$/);
+  return m ? parseFloat(m[1]) / parseFloat(m[2]) : parseFloat(s);
+}
+const esc = t => t.replace(/</g, "&lt;");
+
+function card(el, kind, label, fullBank, cls) {
+  const k = key(cur), n = dayNum(cur);
+  const weekend = cur.getDay() === 0 || cur.getDay() === 6;
+  const bank = fullBank.filter(x => x.comp === weekend);
+  // count only days of the same type (weekday / weekend) so problems never repeat until the pool is exhausted
+  const full = Math.floor(n / 7), dow = (cur.getDay() + 6) % 7; // Mon=0..Sun=6
+  const seq = weekend ? full * 2 + (dow - 5) : full * 5 + dow;
+  const off = weekend ? 3 : 7; // offset so the first days aren't always the oldest problems
+  const idx = ((seq + off) % bank.length + bank.length) % bank.length;
+  const p = bank[idx];
+  const done = store[k] && store[k][kind];
+  el.className = "card " + cls;
+  el.innerHTML = `
+    <h2>${label} ${done ? '<span class="done">✔ done</span>' : ""}</h2>
+    <span class="tag">${weekend ? "🏆 Weekend challenge" : "📝 Regents prep"}</span><span class="tag">${esc(p.r || p.t)}</span><span class="tag">Difficulty ${"★".repeat(p.d)}${"☆".repeat(5 - p.d)}</span>
+    <div class="q">${esc(p.q)}</div>
+    ${p.ans !== undefined
+      ? `<input type="text" placeholder="Your answer"> <button class="primary chk">Check</button>`
+      : `<textarea placeholder="Write your reasoning here first…"></textarea>`}
+    <div><button class="hint">💡 Hint</button> <button class="sol">📖 Solution</button>
+    ${p.ans === undefined ? '<button class="mark">I got it ✔</button>' : ""}</div>
+    <div class="out"></div>`;
+  const out = el.querySelector(".out");
+  const show = (html) => out.innerHTML = '<div class="box">' + html + "</div>";
+  const mark = () => { (store[k] = store[k] || {})[kind] = true; save(); render(); };
+  el.querySelector(".hint").onclick = () => show("💡 " + esc(p.h));
+  el.querySelector(".sol").onclick = () => show("📖 " + (p.ans !== undefined ? "<b>Answer: " + p.ans + "</b><br>" : "") + esc(p.s));
+  const chk = el.querySelector(".chk");
+  if (chk) {
+    const go = () => {
+      const v = parseNum(el.querySelector("input").value);
+      if (isNaN(v)) return show("Enter a number (fractions like 3/4 are OK).");
+      if (Math.abs(v - p.ans) <= (p.tol || 1e-6)) { show('<span class="ok">🎉 Correct!</span>'); setTimeout(mark, 900); }
+      else show('<span class="bad">Not yet — try again, or open a hint.</span>');
+    };
+    chk.onclick = go;
+    el.querySelector("input").onkeydown = e => e.key === "Enter" && go();
+  }
+  const mk = el.querySelector(".mark");
+  if (mk) mk.onclick = mark;
+}
+
+function stats() {
+  let streak = 0, d = real();
+  if (!(store[key(d)] && store[key(d)].math && store[key(d)].earth)) d.setDate(d.getDate() - 1);
+  while (store[key(d)] && store[key(d)].math && store[key(d)].earth) { streak++; d.setDate(d.getDate() - 1); }
+  document.getElementById("streak").textContent = streak;
+  document.getElementById("total").textContent = Object.values(store).reduce((a, v) => a + (v.math ? 1 : 0) + (v.earth ? 1 : 0), 0);
+}
+
+function render() {
+  document.getElementById("date").textContent = cur.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  card(document.getElementById("math"), "math", "📐 Algebra I Honors", MATH, "");
+  card(document.getElementById("earth"), "earth", "🌍 Earth & Space Science", EARTH, "earth");
+  stats();
+}
+document.getElementById("prev").onclick = () => { cur.setDate(cur.getDate() - 1); render(); };
+document.getElementById("next").onclick = () => { cur.setDate(cur.getDate() + 1); render(); };
+document.getElementById("today").onclick = () => { cur = real(); render(); };
+render();
