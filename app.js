@@ -5,6 +5,9 @@ const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0
 const dayNum = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 864e5);
 const real = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 let cur = real();
+const LEVELS = { regents: { name: "Regents prep", min: 2 }, hard: { name: "Hard", min: 3 }, expert: { name: "Expert", min: 4 } };
+let level = localStorage.getItem("kdc_level") || "hard";
+if (!LEVELS[level]) level = "hard";
 
 function parseNum(s) {
   s = s.trim().replace(/[,\s]/g, "").replace("−", "-");
@@ -16,7 +19,10 @@ const esc = t => t.replace(/</g, "&lt;");
 function card(el, kind, label, fullBank, cls) {
   const k = key(cur), n = dayNum(cur);
   const weekend = cur.getDay() === 0 || cur.getDay() === 6;
-  const bank = fullBank.filter(x => x.comp === weekend);
+  const bank0 = fullBank.filter(x => x.comp === weekend);
+  const minD = weekend ? 0 : LEVELS[level].min;
+  const lv = bank0.filter(x => x.d >= minD);
+  const bank = lv.length >= 10 ? lv : bank0;
   // count only days of the same type (weekday / weekend) so problems never repeat until the pool is exhausted
   const full = Math.floor(n / 7), dow = (cur.getDay() + 6) % 7; // Mon=0..Sun=6
   const seq = weekend ? full * 2 + (dow - 5) : full * 5 + dow;
@@ -27,7 +33,7 @@ function card(el, kind, label, fullBank, cls) {
   el.className = "card " + cls;
   el.innerHTML = `
     <h2>${label} ${done ? '<span class="done">✔ done</span>' : ""}</h2>
-    <span class="tag">${weekend ? "🏆 Weekend challenge" : "📝 Regents prep"}</span><span class="tag">${esc(p.r || p.t)}</span><span class="tag">Difficulty ${"★".repeat(p.d)}${"☆".repeat(5 - p.d)}</span>
+    <span class="tag">${weekend ? "🏆 Weekend challenge" : "📝 " + LEVELS[level].name}</span><span class="tag">${esc(p.r || p.t)}</span><span class="tag">Difficulty ${"★".repeat(p.d)}${"☆".repeat(5 - p.d)}</span>
     <div class="q">${esc(p.q)}</div>
     ${p.ans !== undefined
       ? `<input type="text" placeholder="Type your answer here" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done"> <button class="primary chk">Check</button> <button class="bks" title="Delete last character">⌫</button> <button class="clr" title="Clear">Clear</button>`
@@ -78,13 +84,16 @@ function stats() {
 
 function render() {
   document.getElementById("date").textContent = cur.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-  card(document.getElementById("math"), "math", "📐 Algebra I Honors", MATH, "");
+  card(document.getElementById("math"), "math", "📐 Math: Algebra & Geometry", MATH, "");
   card(document.getElementById("earth"), "earth", "🌍 Earth & Space Science", EARTH, "earth");
   stats();
 }
 document.getElementById("prev").onclick = () => { cur.setDate(cur.getDate() - 1); render(); };
 document.getElementById("next").onclick = () => { cur.setDate(cur.getDate() + 1); render(); };
 document.getElementById("today").onclick = () => { cur = real(); render(); };
+const lvSel = document.getElementById("level");
+lvSel.value = level;
+lvSel.onchange = () => { level = lvSel.value; localStorage.setItem("kdc_level", level); render(); };
 
 // ---- export / import progress (merge) ----
 const msg = t => document.getElementById("syncmsg").textContent = t;
