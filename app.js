@@ -16,13 +16,21 @@ function parseNum(s) {
 }
 const esc = t => t.replace(/</g, "&lt;");
 
+function seededShuffle(arr, seed) {
+  const a = arr.slice();
+  let s = seed >>> 0;
+  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
 function card(el, kind, label, fullBank, cls) {
   const k = key(cur), n = dayNum(cur);
   const weekend = cur.getDay() === 0 || cur.getDay() === 6;
   const bank0 = fullBank.filter(x => x.comp === weekend);
   const minD = weekend ? 0 : LEVELS[level].min;
   const lv = bank0.filter(x => x.d >= minD);
-  const bank = lv.length >= 10 ? lv : bank0;
+  const bank = lv.length >= 10 ? seededShuffle(lv, 7 + lv.length) : seededShuffle(bank0, 11 + bank0.length);
   // count only days of the same type (weekday / weekend) so problems never repeat until the pool is exhausted
   const full = Math.floor(n / 7), dow = (cur.getDay() + 6) % 7; // Mon=0..Sun=6
   const seq = weekend ? full * 2 + (dow - 5) : full * 5 + dow;
