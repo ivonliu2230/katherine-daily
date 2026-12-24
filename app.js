@@ -30,7 +30,7 @@ function card(el, kind, label, fullBank, cls) {
     <span class="tag">${weekend ? "🏆 Weekend challenge" : "📝 Regents prep"}</span><span class="tag">${esc(p.r || p.t)}</span><span class="tag">Difficulty ${"★".repeat(p.d)}${"☆".repeat(5 - p.d)}</span>
     <div class="q">${esc(p.q)}</div>
     ${p.ans !== undefined
-      ? `<input type="text" placeholder="Your answer"> <button class="primary chk">Check</button>`
+      ? `<input type="text" placeholder="Type your answer here" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done"> <button class="primary chk">Check</button>`
       : `<textarea placeholder="Write your reasoning here first…"></textarea>`}
     <div><button class="hint">💡 Hint</button> <button class="sol">📖 Solution</button>
     ${p.ans === undefined ? '<button class="mark">I got it ✔</button>' : ""}</div>
